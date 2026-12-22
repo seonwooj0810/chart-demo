@@ -7,7 +7,7 @@ interface Props {
     periods: string[];
 }
 
-export default function OutsiderPivotTable({pivot, periods}: Props) {
+export default function OutsiderPivotTable({pivot = [], periods = []}: Partial<Props>) {
     return (
         <div className="overflow-x-auto mt-8">
             <table className="min-w-full border text-sm bg-white rounded-xl shadow">
