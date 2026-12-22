@@ -30,7 +30,7 @@ export default function Page() {
             );
 
             const json = await res.json();
-            const { periods, labels, series } = json.data;
+            const { periods, labels, series }: { periods: string[]; labels: string[]; series: SeriesItem[] } = json.data;
 
             setPeriods(periods);
             setLabels(labels);
