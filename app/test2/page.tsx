@@ -16,6 +16,11 @@ interface WideRow {
     [key: string]: number | string;
 }
 
+interface PricePeriod {
+    period: string;
+    metrics: { name: string; price: number }[];
+}
+
 export default function Page() {
     const [data, setData] = useState<WideRow[]>([]);
     const [areas, setAreas] = useState<string[]>([]); // 지역명 목록
@@ -26,29 +31,29 @@ export default function Page() {
             const res = await fetch("/data/price.json"); // 새 구조
             const json = await res.json();
 
-            const prices = json.data.prices;
+            const prices: PricePeriod[] = json.data.prices;
 
             // --------------------------
             // 1) 기간 리스트
             // --------------------------
-            const periodList = prices.map((p: any) => p.period);
+            const periodList = prices.map((p) => p.period);
 
             // --------------------------
             // 2) 지역명 리스트 (metrics 안에서 추출)
             // --------------------------
             const areaSet = new Set<string>();
-            prices.forEach((p: any) => {
-                p.metrics.forEach((m: any) => areaSet.add(m.name));
+            prices.forEach((p) => {
+                p.metrics.forEach((m) => areaSet.add(m.name));
             });
             const areaList = Array.from(areaSet);
 
             // --------------------------
             // 3) Narrow → Wide 변환
             // --------------------------
-            const wideRows: WideRow[] = prices.map((p: any) => {
+            const wideRows: WideRow[] = prices.map((p) => {
                 const row: WideRow = { period: p.period };
 
-                p.metrics.forEach((m: any) => {
+                p.metrics.forEach((m) => {
                     row[m.name] = m.price;
                 });
 
@@ -99,7 +104,7 @@ export default function Page() {
                         />
 
                         <Tooltip
-                            formatter={(v: any) => `${v.toLocaleString()}원`}
+                            formatter={(v) => `${v?.toLocaleString()}원`}
                             labelFormatter={(l) => `${l.slice(0, 4)}-${l.slice(4)}`}
                         />
 

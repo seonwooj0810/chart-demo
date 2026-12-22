@@ -11,6 +11,7 @@ import {
     Legend,
     ResponsiveContainer,
 } from "recharts";
+import { WideRow } from "@/types/chart";
 
 interface Row {
     일자: string;
@@ -33,9 +34,8 @@ interface ApiResponse {
 
 export default function Page() {
     const [periods, setPeriods] = useState<string[]>([]);
-    const [labels, setLabels] = useState<string[]>([]);
     const [series, setSeries] = useState<{ name: string; values: number[] }[]>([]);
-    const [chartData, setChartData] = useState<any[]>([]);
+    const [chartData, setChartData] = useState<WideRow[]>([]);
 
     useEffect(() => {
         async function load() {
@@ -49,21 +49,10 @@ export default function Page() {
             const periods = list.map((row) => row.일자);
             setPeriods(periods);
 
-            // ------------------------------
-            // 2. labels 추출
-            //    주소 + 관할 시도외 서울 + 기타 + 합계
-            // ------------------------------
             const regionLabel = list[0].주소; // 단일 주소 가정
-            const labels = [
-                regionLabel,
-                "관할 시도외 기타",
-                "관할 시도외 서울",
-                "합계",
-            ];
-            setLabels(labels);
 
             // ------------------------------
-            // 3. series 생성
+            // 2. series 생성
             // ------------------------------
             const regionSeries = list.map((row) => row["관할 시도외 기타"]);
             const etcSeries = list.map((row) => row["관할 시도외 기타"]);
@@ -80,10 +69,10 @@ export default function Page() {
             setSeries(seriesData);
 
             // ------------------------------
-            // 4. wide-format 변환 (chart용)
+            // 3. wide-format 변환 (chart용)
             // ------------------------------
             const wide = periods.map((p, i) => {
-                const row: any = { period: p };
+                const row: WideRow = { period: p };
 
                 seriesData.forEach((s) => {
                     row[s.name] = s.values[i];
