@@ -11,6 +11,7 @@ import {
     Legend,
     ResponsiveContainer,
 } from "recharts";
+import { WideRow } from "@/types/chart";
 
 interface SeriesItem {
     name: string;
@@ -19,9 +20,8 @@ interface SeriesItem {
 
 export default function Page() {
     const [periods, setPeriods] = useState<string[]>([]);
-    const [labels, setLabels] = useState<string[]>([]);
     const [series, setSeries] = useState<SeriesItem[]>([]);
-    const [chartData, setChartData] = useState<any[]>([]);
+    const [chartData, setChartData] = useState<WideRow[]>([]);
 
     useEffect(() => {
         async function load() {
@@ -30,15 +30,14 @@ export default function Page() {
             );
 
             const json = await res.json();
-            const { periods, labels, series }: { periods: string[]; labels: string[]; series: SeriesItem[] } = json.data;
+            const { periods, series }: { periods: string[]; series: SeriesItem[] } = json.data;
 
             setPeriods(periods);
-            setLabels(labels);
             setSeries(series);
 
             // ---------- 차트용 Wide 데이터 생성 ----------
             const wide = periods.map((period, idx) => {
-                const row: any = { period };
+                const row: WideRow = { period };
                 series.forEach((s) => {
                     row[s.name] = s.values[idx];
                 });
@@ -87,7 +86,7 @@ export default function Page() {
                         <YAxis tickFormatter={(v) => `${(v / 10000).toLocaleString()}만`} />
 
                         <Tooltip
-                            formatter={(v: any) => `${v.toLocaleString()}원`}
+                            formatter={(v) => `${v?.toLocaleString()}원`}
                             labelFormatter={(label) =>
                                 `${label.slice(0, 4)}-${label.slice(4)}`
                             }
